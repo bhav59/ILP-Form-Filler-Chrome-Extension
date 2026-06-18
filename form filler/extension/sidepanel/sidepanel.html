@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ILP Form Filler</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-icon">🪪</div>
+      <div>
+        <h1>ILP Form Filler</h1>
+        <p>Aadhaar → Auto-fill Inner Line Permit</p>
+      </div>
+    </div>
+
+    <!-- API Key -->
+    <div class="card" id="apiSection">
+      <label class="label">Groq API Key (Free — No billing needed)</label>
+      <div class="api-row">
+        <input type="password" id="apiKey" placeholder="Paste your free Groq API key here..." />
+        <button id="saveKey" class="btn-save">Save</button>
+      </div>
+      <a class="hint-link" id="getKeyLink">Get free key at console.groq.com → API Keys → Create</a>
+      <div id="keyStatus" class="key-status hidden"></div>
+    </div>
+
+    <!-- Batch / Queue mode -->
+    <div class="card" id="batchCard">
+      <div class="batch-head">
+        <div>
+          <label class="label">Batch Mode</label>
+          <p class="upload-sub" style="margin:2px 0 0;">Iterate through many Aadhaar cards in one folder</p>
+        </div>
+        <button id="batchToggle" class="toggle-btn">OFF</button>
+      </div>
+
+      <div id="batchBody" class="batch-body hidden">
+        <p id="batchHint" class="upload-sub" style="margin-bottom:8px;">Select the applicant's <strong>main folder</strong> (with aadhaar, affidavit, character, medical, passphoto subfolders). The <strong>aadhaar</strong> subfolder can hold many cards — use ← Prev / Next → to go through them one by one.</p>
+        <button id="batchPickBtn" class="btn-folder">📁 Select Folder</button>
+
+        <div id="batchProgress" class="batch-progress hidden">
+          <div class="batch-progress-row">
+            <span id="batchCount" class="batch-count">0 / 0 done</span>
+            <span id="batchRemaining" class="batch-remaining">0 left</span>
+          </div>
+          <div class="batch-track">
+            <div id="batchFill" class="batch-fill"></div>
+          </div>
+          <div id="batchCurrentLabel" class="batch-current-label hidden"></div>
+        </div>
+
+        <!-- Prev / Next navigation between Aadhaar cards -->
+        <div id="batchNav" class="batch-nav hidden">
+          <button id="batchPrevBtn" class="btn-nav" disabled>← Prev</button>
+          <button id="batchNextBtn" class="btn-nav">Next →</button>
+        </div>
+
+        <button id="batchDoneBtn" class="btn-done hidden" disabled>✓ Mark Done &amp; Next</button>
+
+        <!-- Toggle the full checklist -->
+        <button id="batchListToggle" class="btn-list hidden">📋 Show List</button>
+        <div id="batchList" class="batch-list hidden"></div>
+      </div>
+    </div>
+
+    <!-- Upload -->
+    <div class="card" id="uploadCard">
+      <label class="label">Upload Aadhaar</label>
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📤</div>
+        <p class="upload-text">Drop Aadhaar here or <span class="link-text">click to browse</span></p>
+        <p class="upload-sub">Front &amp; Back images (JPG/PNG) <strong>or</strong> single PDF &nbsp;•&nbsp; Select 1 or 2 files</p>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,application/pdf" multiple hidden />
+      </div>
+      <div id="filePreview" class="file-preview hidden">
+        <span id="fileName"></span>
+        <div class="preview-actions">
+          <button id="eyeBtn" class="btn-eye" title="Preview uploaded Aadhaar">👁</button>
+          <button id="clearFile" class="btn-clear">✕</button>
+        </div>
+      </div>
+
+      <!-- Confidence bar — shown after AI extraction -->
+      <div id="confidenceWrap" class="confidence-wrap hidden">
+        <div class="conf-header">
+          <span class="conf-label">AI Confidence</span>
+          <span id="confPercent" class="conf-percent">—</span>
+        </div>
+        <div class="conf-track">
+          <div id="confFill" class="conf-fill"></div>
+        </div>
+        <div id="confMessage" class="conf-message"></div>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div id="status" class="status hidden"></div>
+
+    <!-- Documents Folder -->
+    <div class="card" id="docsCard">
+      <label class="label">Auto-Upload Documents</label>
+      <p class="upload-sub" style="margin-bottom:8px;">Select the applicant's main folder (must contain: aadhaar, affidavit, character, medical, passphoto subfolders)</p>
+      <button id="pickFolderBtn" class="btn-folder">📁 Select Folder</button>
+      <div id="folderName" class="folder-name hidden"></div>
+      <div id="docsList" class="docs-list hidden"></div>
+      <div id="uploadResult" class="fill-result hidden"></div>
+    </div>
+
+    <!-- Extracted Data -->
+    <div class="card hidden" id="dataCard">
+      <div class="data-header">
+        <label class="label">Extracted Data</label>
+        <button id="editToggle" class="btn-edit">Edit</button>
+      </div>
+      <div id="dataGrid" class="data-grid"></div>
+
+      <!-- Files matched from the folder (batch mode) — verify before filling -->
+      <div id="batchDocsWrap" class="batch-docs-wrap hidden">
+        <label class="label">Files From Folder</label>
+        <div id="batchDocsList" class="docs-list"></div>
+      </div>
+
+      <div id="autoSkipRow" class="auto-skip-row">
+        <span class="auto-skip-label">Auto-clear after fill</span>
+        <button id="autoSkipToggle" class="toggle-btn">OFF</button>
+      </div>
+      <button id="fillBtn" class="btn-primary">
+        <span>⚡ Fill Form on This Page</span>
+      </button>
+      <div id="fillResult" class="fill-result hidden"></div>
+    </div>
+  </div>
+
+  <!-- Image preview modal -->
+  <div id="imageModal" class="img-modal hidden">
+    <div class="img-modal-backdrop" id="modalBackdrop"></div>
+    <div class="img-modal-box">
+      <button class="img-modal-close" id="modalClose">✕</button>
+      <div class="img-modal-title">Aadhaar Preview</div>
+      <div class="img-modal-hint">🔍 Scroll to zoom &nbsp;•&nbsp; Drag to pan &nbsp;•&nbsp; Double-click to reset &nbsp;•&nbsp; ↺ ↻ to rotate</div>
+      <div id="modalImages" class="img-modal-images"></div>
+      <div id="reanalyzeBar" class="reanalyze-bar hidden">
+        <span class="reanalyze-text">🔄 Orientation changed — re-run AI for an accurate read</span>
+        <button id="reanalyzeBtn" class="btn-reanalyze">Re-analyze</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../lib/pdf.min.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

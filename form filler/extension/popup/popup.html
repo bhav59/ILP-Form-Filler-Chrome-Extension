@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ILP Form Filler</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-icon">🪪</div>
+      <div>
+        <h1>ILP Form Filler</h1>
+        <p>Aadhaar → Auto-fill Inner Line Permit</p>
+      </div>
+    </div>
+
+    <!-- API Key -->
+    <div class="card" id="apiSection">
+      <label class="label">Groq API Key (Free — No billing needed)</label>
+      <div class="api-row">
+        <input type="password" id="apiKey" placeholder="Paste your free Groq API key here..." />
+        <button id="saveKey" class="btn-save">Save</button>
+      </div>
+      <a class="hint-link" id="getKeyLink">Get free key at console.groq.com → API Keys → Create</a>
+      <div id="keyStatus" class="key-status hidden"></div>
+    </div>
+
+    <!-- Upload -->
+    <div class="card">
+      <label class="label">Upload Aadhaar</label>
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📤</div>
+        <p class="upload-text">Drop Aadhaar here or <span class="link-text">click to browse</span></p>
+        <p class="upload-sub">Front &amp; Back images (JPG/PNG) <strong>or</strong> single PDF &nbsp;•&nbsp; Select 1 or 2 files</p>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,application/pdf" multiple hidden />
+      </div>
+      <div id="filePreview" class="file-preview hidden">
+        <span id="fileName"></span>
+        <button id="clearFile" class="btn-clear">✕</button>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div id="status" class="status hidden"></div>
+
+    <!-- Extracted Data -->
+    <div class="card hidden" id="dataCard">
+      <div class="data-header">
+        <label class="label">Extracted Data</label>
+        <button id="editToggle" class="btn-edit">Edit</button>
+      </div>
+      <div id="dataGrid" class="data-grid"></div>
+      <div class="auto-skip-row">
+        <span class="auto-skip-label">Auto-clear after fill</span>
+        <button id="autoSkipToggle" class="toggle-btn">OFF</button>
+      </div>
+      <button id="fillBtn" class="btn-primary">
+        <span>⚡ Fill Form on This Page</span>
+      </button>
+      <div id="fillResult" class="fill-result hidden"></div>
+    </div>
+  </div>
+
+  <script src="../lib/pdf.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
